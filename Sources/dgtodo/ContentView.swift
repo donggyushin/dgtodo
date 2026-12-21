@@ -9,13 +9,12 @@ struct ContentView: View {
         VStack(spacing: 0) {
             header
             input
-            Divider().opacity(0.5)
+            progressLine
             if store.items.isEmpty {
                 emptyState
             } else {
                 list
             }
-            if store.doneCount > 0 { footer }
         }
         .background(VisualEffectBackground().ignoresSafeArea())
         .onAppear { inputFocused = true }
@@ -23,10 +22,29 @@ struct ContentView: View {
 
     private var header: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: 8) {
                 Text(Self.dateFormatter.string(from: context.date))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                 Spacer()
+                if store.saveBlocked {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.orange)
+                        .help("저장 파일을 읽지 못해 저장을 멈췄습니다")
+                }
+                if store.doneCount > 0 {
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { store.clearDone() }
+                    } label: {
+                        Image(systemName: "checkmark.circle.badge.xmark")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("완료 항목 지우기 (⇧⌘⌫)")
+                    .transition(.opacity)
+                }
                 Text("\(store.doneCount)/\(store.items.count)")
                     .font(.system(size: 12, weight: .medium).monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -34,21 +52,19 @@ struct ContentView: View {
             }
         }
         .padding(.horizontal, 18)
-        .padding(.top, 30)
-        .padding(.bottom, 6)
-        .overlay(alignment: .bottom) { progressBar }
+        .padding(.top, 2)
     }
 
-    private var progressBar: some View {
+    /// 입력 줄과 목록 사이의 한 줄. 구분선이면서 진행 바다.
+    private var progressLine: some View {
         GeometryReader { geo in
             let ratio = store.items.isEmpty ? 0 : CGFloat(store.doneCount) / CGFloat(store.items.count)
-            Capsule().fill(.quaternary)
+            Rectangle().fill(Color.primary.opacity(0.08))
                 .overlay(alignment: .leading) {
-                    Capsule().fill(Color.accentColor).frame(width: geo.size.width * ratio)
+                    Rectangle().fill(Color.accentColor.opacity(0.85)).frame(width: geo.size.width * ratio)
                 }
         }
-        .frame(height: 3)
-        .padding(.horizontal, 18)
+        .frame(height: 2)
         .animation(.easeOut(duration: 0.25), value: store.doneCount)
         .animation(.easeOut(duration: 0.25), value: store.items.count)
     }
@@ -69,7 +85,7 @@ struct ContentView: View {
                 }
         }
         .padding(.horizontal, 18)
-        .padding(.top, 14)
+        .padding(.top, 12)
         .padding(.bottom, 10)
     }
 
@@ -97,20 +113,6 @@ struct ContentView: View {
         }
         .foregroundStyle(.tertiary)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var footer: some View {
-        HStack {
-            Spacer()
-            Button("완료 항목 지우기") {
-                withAnimation(.snappy(duration: 0.2)) { store.clearDone() }
-            }
-            .buttonStyle(.plain)
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 8)
     }
 
     private static let dateFormatter: DateFormatter = {
