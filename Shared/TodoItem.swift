@@ -1,0 +1,9 @@
+import Foundation
+
+struct TodoItem: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var title: String
+    var done = false
+    var createdAt = Date()
+    var doneAt: Date?
+}

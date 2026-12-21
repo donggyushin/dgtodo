@@ -1,6 +1,6 @@
 .build/
-.swiftpm/
-*.xcodeproj/xcuserdata/
+# XcodeGen 이 project.yml 로 만든다
+*.xcodeproj/
 *.xcworkspace/xcuserdata/
 xcuserdata/
 DerivedData/
