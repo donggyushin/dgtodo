@@ -16,13 +16,13 @@ scripts/build-app.sh
 scripts/build-app.sh --install
 ```
 
-`~/Applications/dgtodo.app` 에 복사합니다. 기존 앱은 덮어씁니다.
+`/Applications/dgtodo.app` 에 복사합니다. 기존 앱은 덮어씁니다. 다른 폴더에 설치하려면 `--dest ~/Applications` 처럼 폴더를 줍니다.
 
 ## 실행
 
 ```sh
 open dist/dgtodo.app          # 빌드만 했을 때
-open ~/Applications/dgtodo.app  # 설치했을 때
+open /Applications/dgtodo.app   # 설치했을 때
 ```
 
 개발 중에는 `swift run` 으로 바로 띄울 수도 있습니다.
