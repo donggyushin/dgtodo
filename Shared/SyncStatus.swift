@@ -23,13 +23,15 @@ enum SyncStatus: Equatable, Sendable {
         }
     }
 
+    /// Core Data 는 공간 부족으로 거절당한 내보내기를 앱이 켜져 있는 동안 다시 시도하지 않고, 다시 켜면 시도한다
+    /// (macOS 에서 확인). 그래서 공간 부족 설명에 앱을 다시 열라고 적는다.
     var message: String {
         switch self {
         case .off, .ok: ""
         case .noAccount:
             "iCloud에 로그인하지 않았거나 이 앱의 iCloud가 꺼져 있어 다른 기기와 동기화되지 않습니다. 이 기기에는 저장됩니다."
         case .quotaExceeded:
-            "iCloud 저장 공간이 부족해 다른 기기와 동기화되지 않습니다. 이 기기에는 저장됩니다."
+            "iCloud 저장 공간이 부족해 다른 기기와 동기화되지 않습니다. 이 기기에는 저장됩니다. 공간을 확보한 뒤 앱을 종료했다가 다시 열어 주세요."
         case .offline:
             "iCloud에 연결할 수 없어 다른 기기와 동기화되지 않습니다. 이 기기에는 저장되고, 연결되면 다시 동기화합니다."
         case .failed(let code):
