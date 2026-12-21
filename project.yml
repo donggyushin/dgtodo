@@ -7,9 +7,16 @@ settings:
     PRODUCT_BUNDLE_IDENTIFIER: com.donggyushin.dgtodo
     DEVELOPMENT_TEAM: YV58Q28W8Z
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: 0.1.0
-    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.2.0
+    CURRENT_PROJECT_VERSION: 2
     SWIFT_VERSION: "6.0"
+  # 두 entitlements 파일의 com.apple.developer.icloud-container-environment 에 들어간다.
+  # 두 환경의 데이터는 따로다. Mac 과 iPhone 에 모두 Release 로 설치해야 서로 동기화된다.
+  configs:
+    debug:
+      DGTODO_ICLOUD_ENVIRONMENT: Development
+    release:
+      DGTODO_ICLOUD_ENVIRONMENT: Production
 
 options:
   deploymentTarget:
@@ -35,6 +42,8 @@ targets:
       base:
         INFOPLIST_FILE: macOS/Info.plist
         CODE_SIGN_ENTITLEMENTS: macOS/dgtodo.entitlements
+        # 공증에 필요하다.
+        ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # 링크한 SDK 를 14.0 으로 적어 지금의 창 모양을 지킨다(SwiftPM 빌드도 그랬다).
         # 이 줄을 빼면 macOS 26 이상에서 새 디자인(Liquid Glass)이 적용돼 창 버튼과 여백이 바뀐다.
