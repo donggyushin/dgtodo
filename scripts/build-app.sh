@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# xcodegen 으로 프로젝트를 만들고 Release 빌드해 dist/dgtodo.app 에 둔다.
+# xcodegen 으로 프로젝트를 만들고 Release 빌드해 dist/dgtodo.app 에 둔다. 개발용 서명이라 이 Mac 에서만 쓴다.
+# 배포하거나 평소에 쓸 앱은 scripts/release.sh 로 만든다.
 # 사용법: scripts/build-app.sh [--install] [--dest <폴더>]
 #   --install       /Applications/dgtodo.app 에 복사한다(기존 앱은 덮어쓴다). sudo 는 쓰지 않는다.
 #   --dest <폴더>   설치할 폴더를 바꾼다(예: ~/Applications). --install 을 함께 켠다.
@@ -17,7 +18,7 @@ while [[ $# -gt 0 ]]; do
     --dest)
       [[ $# -ge 2 ]] || { echo "--dest 에 폴더를 주세요" >&2; exit 1; }
       dest_dir="$2"; install=1; shift ;;
-    -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
     *) echo "알 수 없는 옵션: $1" >&2; exit 1 ;;
   esac
   shift
