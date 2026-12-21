@@ -18,7 +18,9 @@ struct DGTodoApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("할 일") {
-                Button("완료 항목 지우기") { store.clearDone() }
+                Button("완료 항목 지우기") {
+                    withAnimation(.snappy(duration: 0.2)) { store.clearDone() }
+                }
                     .keyboardShortcut(.delete, modifiers: [.command, .shift])
                     .disabled(store.doneCount == 0)
             }
