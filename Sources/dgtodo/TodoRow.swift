@@ -4,9 +4,10 @@ import SwiftUI
 struct TodoRow: View {
     @Environment(TodoStore.self) private var store
     let item: TodoItem
+    let selected: Bool
+    @Binding var editingID: UUID?
 
     @State private var hovering = false
-    @State private var editing = false
     @State private var editText = ""
     @State private var escMonitor: Any?
     @FocusState private var editFocused: Bool
@@ -14,30 +15,26 @@ struct TodoRow: View {
     var body: some View {
         HStack(spacing: 10) {
             checkButton
-            // 체크 버튼을 뺀 나머지 행 전체가 더블클릭 수정 영역이다.
-            HStack(spacing: 4) {
-                title
-                Spacer(minLength: 4)
-                if hovering && !editing { deleteButton }
-            }
-            .contentShape(Rectangle())
-            // onTapGesture 는 List 의 드래그 시작을 막으므로 동시 제스처로 붙인다.
-            .simultaneousGesture(TapGesture(count: 2).onEnded { if !editing { beginEdit() } })
+            title
+            Spacer(minLength: 4)
+            if hovering && !editing { deleteButton }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(Color.primary.opacity(editing ? 0.07 : hovering ? 0.05 : 0))
+                .fill(Color.primary.opacity(editing ? 0.07 : (hovering || selected) ? 0.05 : 0))
         )
         .contentShape(Rectangle())
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hovering = h } }
-        .contextMenu {
-            Button(item.done ? "미완료로 표시" : "완료로 표시") { toggle() }
-            Button("수정") { beginEdit() }
-            Divider()
-            Button("삭제", role: .destructive) {
-                withAnimation(.snappy(duration: 0.2)) { store.delete(item.id) }
+        .onChange(of: editing, initial: true) { was, on in
+            if on {
+                beginEdit()
+            } else if was {
+                // 끝나는 경로(Enter·포커스 이동·다른 행 수정 시작)와 상관없이 여기서 한 번만 저장한다.
+                // Esc 는 editText 를 원래 제목으로 되돌려 두므로 rename 이 아무것도 하지 않는다.
+                removeEscMonitor()
+                store.rename(item.id, to: editText)
             }
         }
         .onDisappear(perform: removeEscMonitor)
@@ -77,6 +74,8 @@ struct TodoRow: View {
         .transition(.opacity)
     }
 
+    private var editing: Bool { editingID == item.id }
+
     @ViewBuilder
     private var title: some View {
         if editing {
@@ -101,9 +100,9 @@ struct TodoRow: View {
         withAnimation(.spring(duration: 0.25, bounce: 0.3)) { store.toggle(item.id) }
     }
 
+    /// editingID 가 이 항목으로 바뀌면 불린다.
     private func beginEdit() {
         editText = item.title
-        editing = true
         installEscMonitor()
         DispatchQueue.main.async {
             editFocused = true
@@ -119,17 +118,14 @@ struct TodoRow: View {
 
     private func commitEdit() {
         guard editing else { return }
-        editing = false
-        removeEscMonitor()
-        store.rename(item.id, to: editText)
+        editingID = nil
     }
 
-    /// Esc: 바꾼 글을 버리고 원래 제목으로 돌아간다. editing 을 먼저 내려 포커스 해제 시 commit 이 안 돌게 한다.
+    /// Esc: 바꾼 글을 버리고 원래 제목으로 돌아간다. editText 를 먼저 되돌려 저장이 바뀐 글을 쓰지 않게 한다.
     private func cancelEdit() {
         guard editing else { return }
-        editing = false
-        removeEscMonitor()
         editText = item.title
+        editingID = nil
     }
 
     // 필드 에디터가 Esc(cancelOperation)를 먹어 .onExitCommand·.onKeyPress 가 불리지 않으므로 앱 수준에서 잡는다.

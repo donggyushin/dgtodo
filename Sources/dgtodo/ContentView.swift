@@ -3,6 +3,9 @@ import SwiftUI
 struct ContentView: View {
     @Environment(TodoStore.self) private var store
     @State private var draft = ""
+    @State private var selection = Set<UUID>()
+    /// 지금 제목을 수정 중인 항목. 더블클릭(primaryAction)과 메뉴 "수정"이 켠다.
+    @State private var editingID: UUID?
     @FocusState private var inputFocused: Bool
 
     var body: some View {
@@ -91,9 +94,11 @@ struct ContentView: View {
     }
 
     private var list: some View {
-        List {
+        // 행 안에는 탭 제스처를 두지 않는다(List 드래그가 막힌다). 더블클릭 수정은 List 의 primaryAction 으로 받는다.
+        List(selection: $selection) {
             ForEach(store.items) { item in
-                TodoRow(item: item)
+                TodoRow(item: item, selected: selection.contains(item.id), editingID: $editingID)
+                    .tag(item.id)
                     .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -102,8 +107,31 @@ struct ContentView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .background(HideTableSelection())
+        .contextMenu(forSelectionType: UUID.self) { ids in
+            rowMenu(ids)
+        } primaryAction: { ids in
+            if ids.count == 1 { editingID = ids.first }
+        }
         .padding(.top, 5)
         .environment(\.defaultMinListRowHeight, 30)
+    }
+
+    @ViewBuilder
+    private func rowMenu(_ ids: Set<UUID>) -> some View {
+        if ids.count == 1, let id = ids.first, let item = store.items.first(where: { $0.id == id }) {
+            Button(item.done ? "미완료로 표시" : "완료로 표시") {
+                withAnimation(.spring(duration: 0.25, bounce: 0.3)) { store.toggle(id) }
+            }
+            Button("수정") { editingID = id }
+            Divider()
+        }
+        if !ids.isEmpty {
+            Button(ids.count == 1 ? "삭제" : "\(ids.count)개 삭제", role: .destructive) {
+                withAnimation(.snappy(duration: 0.2)) { for id in ids { store.delete(id) } }
+                selection.subtract(ids)
+            }
+        }
     }
 
     private var emptyState: some View {
@@ -136,4 +164,22 @@ private struct VisualEffectBackground: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+}
+
+/// List(NSTableView)의 기본 선택 하이라이트를 끈다. 선택은 행이 직접 은은한 배경으로 보여 준다.
+private struct HideTableSelection: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            guard let root = nsView.window?.contentView, let table = Self.findTable(in: root) else { return }
+            if table.selectionHighlightStyle != .none { table.selectionHighlightStyle = .none }
+        }
+    }
+
+    private static func findTable(in view: NSView) -> NSTableView? {
+        if let t = view as? NSTableView { return t }
+        for sub in view.subviews { if let t = findTable(in: sub) { return t } }
+        return nil
+    }
 }
