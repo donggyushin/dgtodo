@@ -10,6 +10,8 @@ struct TodoRow: View {
     @State private var hovering = false
     @State private var editText = ""
     @State private var escMonitor: Any?
+    /// 이번 수정을 이미 준비했는지. 수정 중 onChange(initial:) 이 다시 불려도 editText 를 덮지 않게 한다.
+    @State private var editPrepared = false
     @FocusState private var editFocused: Bool
 
     var body: some View {
@@ -31,6 +33,7 @@ struct TodoRow: View {
             if on {
                 beginEdit()
             } else if was {
+                editPrepared = false
                 // 끝나는 경로(Enter·포커스 이동·다른 행 수정 시작)와 상관없이 여기서 한 번만 저장한다.
                 // Esc 는 editText 를 원래 제목으로 되돌려 두므로 rename 이 아무것도 하지 않는다.
                 removeEscMonitor()
@@ -102,6 +105,12 @@ struct TodoRow: View {
 
     /// editingID 가 이 항목으로 바뀌면 불린다.
     private func beginEdit() {
+        guard !editPrepared else {
+            // 행이 사라졌다 다시 붙으며 onDisappear 가 모니터를 뗐을 수 있다. 글은 그대로 두고 Esc 만 다시 잡는다.
+            if escMonitor == nil { installEscMonitor() }
+            return
+        }
+        editPrepared = true
         editText = item.title
         installEscMonitor()
         DispatchQueue.main.async {

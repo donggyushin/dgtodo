@@ -21,6 +21,8 @@ struct ContentView: View {
         }
         .background(VisualEffectBackground().ignoresSafeArea())
         .onAppear { inputFocused = true }
+        // 입력창으로 포커스가 가면 행 선택을 풀어 선택 배경이 hover 처럼 남지 않게 한다.
+        .onChange(of: inputFocused) { _, focused in if focused { selection.removeAll() } }
     }
 
     private var header: some View {
@@ -172,9 +174,19 @@ private struct HideTableSelection: NSViewRepresentable {
 
     func updateNSView(_ nsView: NSView, context: Context) {
         DispatchQueue.main.async {
-            guard let root = nsView.window?.contentView, let table = Self.findTable(in: root) else { return }
+            guard let table = Self.nearestTable(from: nsView) else { return }
             if table.selectionHighlightStyle != .none { table.selectionHighlightStyle = .none }
         }
+    }
+
+    /// 이 뷰의 조상을 가까운 쪽부터 올라가며, 그 아래에서 처음 나오는 NSTableView 를 고른다(배경으로 붙은 List 의 표).
+    private static func nearestTable(from view: NSView) -> NSTableView? {
+        var ancestor = view.superview
+        while let a = ancestor {
+            if let t = findTable(in: a) { return t }
+            ancestor = a.superview
+        }
+        return nil
     }
 
     private static func findTable(in view: NSView) -> NSTableView? {
