@@ -31,9 +31,10 @@ xcodegen generate --quiet
 echo "==> xcodebuild (Release)"
 DERIVED="$ROOT/.build/DerivedData"
 # 이 Mac 의 아키텍처만 빌드한다. 서명은 project.yml 의 팀으로 Xcode 가 한다.
+# iCloud 권한에는 provisioning profile 이 필요하므로, 없으면 Xcode 가 받아 오게 한다.
 xcodebuild -quiet -project "$APP_NAME.xcodeproj" -scheme "$APP_NAME" -configuration Release \
   -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath "$DERIVED" \
-  ONLY_ACTIVE_ARCH=YES build
+  -allowProvisioningUpdates ONLY_ACTIVE_ARCH=YES build
 
 APP="$ROOT/dist/$APP_NAME.app"
 echo "==> $APP"

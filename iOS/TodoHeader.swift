@@ -88,7 +88,7 @@ struct TodoHeader: View {
     }
 
     private var saveBlockedNotice: some View {
-        Label("저장 파일을 읽지 못했습니다. 변경 내용이 저장되지 않습니다.", systemImage: "exclamationmark.triangle.fill")
+        Label("할 일을 저장하지 못하고 있습니다. 변경 내용이 사라질 수 있습니다.", systemImage: "exclamationmark.triangle.fill")
             .font(.footnote)
             .symbolRenderingMode(.multicolor)
             .frame(maxWidth: .infinity, alignment: .leading)
