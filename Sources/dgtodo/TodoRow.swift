@@ -21,7 +21,8 @@ struct TodoRow: View {
                 if hovering && !editing { deleteButton }
             }
             .contentShape(Rectangle())
-            .onTapGesture(count: 2) { if !editing { beginEdit() } }
+            // onTapGesture 는 List 의 드래그 시작을 막으므로 동시 제스처로 붙인다.
+            .simultaneousGesture(TapGesture(count: 2).onEnded { if !editing { beginEdit() } })
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
