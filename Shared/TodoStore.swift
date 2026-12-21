@@ -1,14 +1,6 @@
 import Foundation
 import Observation
 
-struct TodoItem: Identifiable, Codable, Equatable {
-    var id = UUID()
-    var title: String
-    var done = false
-    var createdAt = Date()
-    var doneAt: Date?
-}
-
 /// 할 일 목록과 JSON 저장. 날짜가 바뀌어도 항목을 지우지 않는다(미완료는 자연히 이월).
 @MainActor
 @Observable

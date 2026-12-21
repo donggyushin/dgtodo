@@ -30,8 +30,6 @@ struct DGTodoApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // .app 번들 없이 swift run 으로 띄워도 Dock·메뉴 막대가 붙도록 한다.
-        NSApp.setActivationPolicy(.regular)
         NSApp.activate()
     }
 
