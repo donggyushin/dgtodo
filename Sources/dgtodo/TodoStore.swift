@@ -15,6 +15,8 @@ struct TodoItem: Identifiable, Codable, Equatable {
 final class TodoStore {
     private(set) var items: [TodoItem] = []
     @ObservationIgnored let fileURL: URL
+    /// 기존 파일을 읽지 못해 원본을 지키려고 저장을 멈춘 상태.
+    private(set) var saveBlocked = false
 
     private struct FileFormat: Codable {
         var version = 1
@@ -77,20 +79,39 @@ final class TodoStore {
     }
 
     private func load() {
-        guard let data = try? Data(contentsOf: fileURL) else { return }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        guard let data = try? Data(contentsOf: fileURL) else {
+            // 파일은 있는데 못 읽었다(권한·I/O). 빈 목록으로 덮어쓰지 않도록 이 실행 동안 저장을 막는다.
+            saveBlocked = true
+            NSLog("dgtodo: \(fileURL.path) 을 읽지 못해 저장을 멈춥니다")
+            return
+        }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         if let file = try? decoder.decode(FileFormat.self, from: data) {
             items = file.items
-        } else {
-            // 읽을 수 없는 파일은 덮어쓰기 전에 옆에 남겨 둔다.
-            let backup = fileURL.deletingPathExtension().appendingPathExtension("broken.json")
-            try? FileManager.default.removeItem(at: backup)
-            try? FileManager.default.copyItem(at: fileURL, to: backup)
+            return
+        }
+        // 읽을 수 없는 내용은 덮어쓰기 전에 시각을 붙인 이름으로 옆에 남긴다. 백업을 못 남기면 저장을 막는다.
+        let stamp = Self.backupStamp.string(from: Date())
+        let backup = fileURL.deletingPathExtension().appendingPathExtension("broken-\(stamp).json")
+        do {
+            try FileManager.default.copyItem(at: fileURL, to: backup)
+        } catch {
+            saveBlocked = true
+            NSLog("dgtodo: 깨진 파일을 백업하지 못해 저장을 멈춥니다 \(error.localizedDescription)")
         }
     }
 
+    private static let backupStamp: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMdd-HHmmss"
+        return f
+    }()
+
     private func save() {
+        guard !saveBlocked else { return }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
