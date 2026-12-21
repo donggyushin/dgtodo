@@ -30,19 +30,20 @@ struct ContentView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 11))
                         .foregroundStyle(.orange)
-                        .help("저장 파일을 읽지 못해 저장을 멈췄습니다")
+                        .help("저장 파일을 읽지 못했습니다. 변경 내용이 저장되지 않습니다.")
                 }
                 if store.doneCount > 0 {
                     Button {
                         withAnimation(.snappy(duration: 0.2)) { store.clearDone() }
                     } label: {
-                        Image(systemName: "checkmark.circle.badge.xmark")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
+                        Image(systemName: "trash")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.tertiary)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .help("완료 항목 지우기 (⇧⌘⌫)")
+                    .accessibilityLabel("완료 항목 지우기")
                     .transition(.opacity)
                 }
                 Text("\(store.doneCount)/\(store.items.count)")
@@ -101,6 +102,7 @@ struct ContentView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .padding(.top, 5)
         .environment(\.defaultMinListRowHeight, 30)
     }
 
