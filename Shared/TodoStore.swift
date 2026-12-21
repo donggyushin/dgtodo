@@ -13,19 +13,29 @@ final class TodoStore {
     private(set) var items: [TodoItem] = []
     /// 변경 내용이 저장되지 않는 상태. 저장소를 열지 못했거나 마지막 저장이 실패했다.
     private(set) var saveBlocked = false
+    /// iCloud 와 동기화되지 않는 이유. 문제가 없거나 iCloud 를 쓰지 않으면 nil 이다.
+    /// 저장이 막혔을 때는 "이 기기에는 저장됩니다" 가 거짓이 되므로 그 경고만 보인다.
+    var syncProblem: SyncStatus? {
+        saveBlocked || syncStatus == .ok || syncStatus == .off ? nil : syncStatus
+    }
+    var syncStatus: SyncStatus { syncMonitor?.status ?? .off }
 
+    @ObservationIgnored private let syncMonitor: SyncMonitor?
     @ObservationIgnored private let container: ModelContainer?
     /// 저장소를 열지 못해 메모리에만 두고 있다. 이 실행 동안은 저장이 되살아나지 않는다.
     @ObservationIgnored private let isFallback: Bool
     @ObservationIgnored private var remoteChanges: AnyCancellable?
 
     init(storage: TodoStorage = .current()) {
+        let monitor = storage.cloudKitContainer.map(SyncMonitor.init(containerID:))
         do {
             container = try storage.makeContainer()
+            syncMonitor = monitor
             isFallback = false
         } catch {
             NSLog("dgtodo: 저장소를 열지 못해 저장을 멈춥니다 \(error)")
             container = try? TodoStorage.inMemory.makeContainer()
+            syncMonitor = nil
             isFallback = true
             saveBlocked = true
         }
