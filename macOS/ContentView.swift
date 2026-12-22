@@ -35,7 +35,14 @@ struct ContentView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 11))
                         .foregroundStyle(.orange)
-                        .help("저장 파일을 읽지 못했습니다. 변경 내용이 저장되지 않습니다.")
+                        .help("할 일을 저장하지 못하고 있습니다. 변경 내용이 사라질 수 있습니다.")
+                }
+                if let problem = store.syncProblem {
+                    Image(systemName: problem.symbolName)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .help(problem.message)
+                        .accessibilityLabel(problem.message)
                 }
                 if store.doneCount > 0 {
                     Button {

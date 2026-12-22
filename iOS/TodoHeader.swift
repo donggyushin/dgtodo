@@ -7,6 +7,7 @@ struct TodoHeader: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var now = Date()
     @State private var confirmingClear = false
+    @State private var showingSyncProblem = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +34,7 @@ struct TodoHeader: View {
                 HStack(spacing: 4) {
                     count
                     Spacer()
+                    syncButton
                     clearButton
                 }
                 .frame(minHeight: 44)
@@ -41,6 +43,7 @@ struct TodoHeader: View {
             HStack(spacing: 4) {
                 date
                 Spacer()
+                syncButton
                 clearButton
                 count
             }
@@ -87,8 +90,33 @@ struct TodoHeader: View {
         }
     }
 
+    @ViewBuilder
+    private var syncButton: some View {
+        if let problem = store.syncProblem {
+            Button {
+                showingSyncProblem = true
+            } label: {
+                Image(systemName: problem.symbolName)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(problem.title)
+            .accessibilityHint("이유를 봅니다")
+            // 설명을 보는 동안 문제가 풀리면 버튼째 사라진다. 다음에 문제가 생겼을 때 저절로 열리지 않게 한다.
+            .onDisappear { showingSyncProblem = false }
+            .alert(problem.title, isPresented: $showingSyncProblem) {
+                Button("확인", role: .cancel) {}
+            } message: {
+                Text(problem.message)
+            }
+        }
+    }
+
     private var saveBlockedNotice: some View {
-        Label("저장 파일을 읽지 못했습니다. 변경 내용이 저장되지 않습니다.", systemImage: "exclamationmark.triangle.fill")
+        Label("할 일을 저장하지 못하고 있습니다. 변경 내용이 사라질 수 있습니다.", systemImage: "exclamationmark.triangle.fill")
             .font(.footnote)
             .symbolRenderingMode(.multicolor)
             .frame(maxWidth: .infinity, alignment: .leading)
