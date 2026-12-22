@@ -99,7 +99,7 @@ scripts/distribute-ios.sh --build-only                 # 올리지 않고 dist/d
 
 container 마다 한 번, 그리고 저장하는 속성을 더할 때마다 합니다. **이것을 하지 않으면 배포한 앱은 기기 안에서만 동작하고 동기화되지 않습니다.**
 
-> 0.2.0 을 준비한 시점(2026-12-22)에는 아직 배포하지 않았습니다. 개발자 계정의 iCloud 저장 공간이 가득 차 레코드 저장이 `Quota exceeded` 로 거절되어, Development 스키마도 아직 없을 수 있습니다. 아래 1번부터 합니다.
+> `iCloud.com.donggyushin.dgtodo` 의 스키마는 2026-12-22 에 Production 으로 배포했습니다. 아래 절차는 container 를 자기 것으로 바꿨거나 `TodoRecord` 에 속성을 더했을 때 다시 합니다.
 
 1. iCloud 저장 공간을 비웁니다. Mac 에서는 `brctl quota` 로 남은 공간을 봅니다.
 2. Development 스키마를 만듭니다. Xcode 에서 **Debug** 구성으로 앱을 실행합니다(`DGTODO_DATA` 는 주지 않습니다). 할 일을 하나 더하고 **완료로 체크**합니다. 값이 한 번도 들어가지 않은 속성은 스키마에 생기지 않으므로, 체크를 해야 완료 시각(`doneAt`)이 만들어집니다.
