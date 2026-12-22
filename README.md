@@ -23,7 +23,9 @@
   <a href="#-자주-묻는-질문">자주 묻는 질문</a>
 </p>
 
----
+<p align="center">
+  <img src="docs/images/mac.png" alt="Mac 에서 실행한 dgtodo. 할 일 여섯 개 중 두 개를 끝낸 모습" width="366">
+</p>
 
 ## ✨ 이런 앱입니다
 
