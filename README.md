@@ -1,106 +1,155 @@
-# dgtodo
+<p align="center">
+  <img src="docs/images/banner.png" alt="dgtodo — Mac 과 iPhone 이 iCloud 로 이어지는 작은 투두 앱" width="100%">
+</p>
 
-아침에 할 일을 적고 하나씩 체크하는 작은 투두 앱입니다. (macOS 14, iOS 17 이상) 같은 Apple 계정의 Mac 과 iPhone 이 iCloud 로 같은 목록을 봅니다.
+<h1 align="center">dgtodo</h1>
 
-**설치 방법은 [INSTALL.md](INSTALL.md) 에 있습니다.** Mac 앱은 [Releases](https://github.com/donggyushin/dgtodo/releases) 에서 받고, iPhone 앱은 Xcode 로 직접 설치합니다. 아래는 개발할 때 필요한 내용입니다.
+<p align="center">
+  아침에 할 일을 적고, 하나씩 체크하는 작은 투두 앱
+</p>
 
-## 준비
+<p align="center">
+  <a href="https://github.com/donggyushin/dgtodo/releases/latest"><img src="https://img.shields.io/github/v/release/donggyushin/dgtodo?label=%EC%B5%9C%EC%8B%A0%20%EB%B2%84%EC%A0%84&color=5B4FE6" alt="최신 버전"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-8FA2FF?logo=apple&logoColor=white" alt="macOS 14 이상">
+  <img src="https://img.shields.io/badge/iOS-17%2B-8FA2FF?logo=apple&logoColor=white" alt="iOS 17 이상">
+  <img src="https://img.shields.io/badge/iCloud-%EB%8F%99%EA%B8%B0%ED%99%94-5B4FE6?logo=icloud&logoColor=white" alt="iCloud 동기화">
+</p>
 
-Xcode 26 이상과 [XcodeGen](https://github.com/yonaskolb/XcodeGen)이 필요합니다.
+<p align="center">
+  <a href="https://github.com/donggyushin/dgtodo/releases/latest"><b>⬇️ Mac 앱 내려받기</b></a>
+  &nbsp;·&nbsp;
+  <a href="INSTALL.md">설치 안내</a>
+  &nbsp;·&nbsp;
+  <a href="#-자주-묻는-질문">자주 묻는 질문</a>
+</p>
 
-```sh
-brew install xcodegen
-```
+---
 
-`dgtodo.xcodeproj` 는 저장소에 없습니다. `project.yml` 을 고치거나 파일을 더하고 뺀 뒤에는 `xcodegen generate` 로 다시 만듭니다. 개발 팀 ID, bundle ID, 버전은 `project.yml` 맨 위 `settings` 에서 바꿉니다. 서명에는 그 팀의 Apple Development 인증서가 필요합니다. iCloud 와 push 권한 때문에 유료 Apple Developer Program 팀이어야 하고, Xcode 에 그 계정으로 로그인되어 있어야 합니다.
+## ✨ 이런 앱입니다
 
-## 빌드
+| | |
+| --- | --- |
+| ✅ **가볍게 적고 체크** | 창을 열면 바로 입력할 수 있습니다. 적고, 체크하고, 끝입니다. |
+| ☁️ **iCloud 동기화** | 같은 Apple 계정의 Mac 과 iPhone 이 같은 목록을 봅니다. 가입이나 로그인 화면이 없습니다. |
+| 🔒 **내 데이터는 내 iCloud 에** | 할 일은 내 기기와 내 iCloud 에만 저장됩니다. 개발자도 볼 수 없습니다. |
+| ✈️ **오프라인에서도 동작** | 인터넷이나 iCloud 가 없어도 기기 안에서 그대로 쓸 수 있습니다. 연결되면 그때 동기화합니다. |
+| 📊 **오늘의 진행 상황** | 몇 개 중 몇 개를 끝냈는지 숫자와 진행 바로 보여 줍니다. |
 
-```sh
-scripts/build-app.sh
-```
+## 🚀 시작하기
 
-프로젝트를 만들고 Release 로 빌드해 `dist/dgtodo.app` 에 둡니다. 개발용으로 서명하므로 이 Mac 에서 확인할 때만 씁니다. `--install` 을 주면 `/Applications/dgtodo.app` 에, `--dest ~/Applications` 처럼 폴더를 주면 그 폴더에 복사합니다. 기존 앱은 덮어씁니다.
+### Mac
 
-## 배포
+1. [Releases](https://github.com/donggyushin/dgtodo/releases/latest) 에서 `dgtodo-<버전>-macos.zip` 을 받습니다.
+2. zip 을 더블클릭해 풉니다.
+3. `dgtodo.app` 을 **응용 프로그램** 폴더로 옮깁니다.
+4. 앱을 엽니다. 처음 열 때 내려받은 앱인지 물으면 **열기**를 누릅니다.
 
-```sh
-scripts/release.sh             # 서명·공증한 dist/dgtodo-<버전>-macos.zip 을 만든다
-scripts/release.sh --install   # 방금 만든 앱을 /Applications 에 설치한다
-scripts/install-ios.sh         # 연결된 iPhone 에 Release 로 설치한다
-scripts/distribute-ios.sh --testers <이메일>   # iPhone 앱을 Firebase App Distribution 으로 배포한다
-```
+Apple 의 공증을 받은 앱이라 보안 설정을 바꿀 필요가 없습니다. macOS 14 이상에서 동작합니다.
 
-버전은 `project.yml` 의 `MARKETING_VERSION` 과 `CURRENT_PROJECT_VERSION` 에서 올립니다. `release.sh` 는 Developer ID Application 인증서와 Xcode 에 로그인한 팀 계정이 필요합니다. 공증을 위해 앱을 Apple 에 올립니다.
+### iPhone
 
-## 실행
+iPhone 앱은 아직 App Store 에 없습니다. 지금은 Apple Developer 계정이 있는 사람이 직접 설치하거나, 관리자의 초대를 받아 설치합니다. 방법은 [설치 안내](INSTALL.md#iphone-xcode-로-설치)에 있습니다. iOS 17 이상에서 동작합니다.
 
-```sh
-open dist/dgtodo.app          # 빌드만 했을 때
-open /Applications/dgtodo.app # 설치했을 때
-```
+## 📝 사용법
 
-개발 중에는 Xcode 에서 띄웁니다. macOS 앱은 `dgtodo`, iOS 앱은 `dgtodo-iOS` scheme 입니다.
+### Mac 에서
 
-```sh
-xcodegen generate
-open dgtodo.xcodeproj
-```
+| 하고 싶은 일 | 방법 |
+| --- | --- |
+| 할 일 추가 | 맨 위 입력창에 적고 <kbd>Return</kbd> |
+| 완료로 체크 | 왼쪽 동그라미를 클릭 |
+| 내용 수정 | 할 일을 더블클릭 |
+| 순서 바꾸기 | 할 일을 끌어서 옮기기 |
+| 삭제 | 할 일을 오른쪽 클릭 → **삭제** (여러 개를 선택해 한 번에 지울 수도 있습니다) |
+| 완료한 항목 모두 지우기 | 오른쪽 위 휴지통 아이콘, 또는 <kbd>⇧</kbd><kbd>⌘</kbd><kbd>⌫</kbd> |
 
-### 실제 데이터를 건드리지 않고 실행하기
+### iPhone 에서
 
-환경 변수 `DGTODO_DATA` 를 주면 iCloud 를 끄고 그 경로에만 저장합니다. `/tmp/dgtodo/todos.json` 을 주면 `/tmp/dgtodo/todos.store` 에 저장하고, 그 JSON 파일이 있으면 처음 한 번 옮겨 옵니다. 개발 중에는 Xcode scheme 의 환경 변수에 넣어 씁니다.
+| 하고 싶은 일 | 방법 |
+| --- | --- |
+| 할 일 추가 | 화면 아래 입력 줄에 적기 |
+| 완료로 체크 | 왼쪽 동그라미를 누르기 |
+| 내용 수정 | 할 일의 글자를 누르기 |
+| 순서 바꾸기 | 할 일을 길게 눌러 끌어서 옮기기 |
+| 삭제 | 할 일을 왼쪽으로 밀기 |
+| 완료한 항목 모두 지우기 | 위쪽의 지우기 버튼 (한 번 더 확인합니다) |
 
-```sh
-DGTODO_DATA=/tmp/dgtodo/todos.json dist/dgtodo.app/Contents/MacOS/dgtodo
-```
+## ☁️ iCloud 동기화
 
-## 저장과 iCloud
+따로 설정할 것은 없습니다. 아래 조건이 맞으면 자동으로 동기화됩니다.
 
-- 기기 안의 `Application Support/com.donggyushin.dgtodo/todos.store`(SwiftData)에 저장하고, 사용자의 iCloud private database 와 동기화합니다.
-- iCloud 에 로그인하지 않아도 기기 안에서는 그대로 쓸 수 있습니다. 로그인하면 그때 동기화합니다.
-- 다른 기기의 변경은 앱이 켜져 있는 동안에도 들어옵니다. 도착 시점은 iCloud 가 정하므로 몇 초 이상 걸릴 수 있습니다.
-- 저장소를 열지 못하거나 저장에 실패하면 주황색 경고가 보입니다(macOS 는 날짜 옆, iOS 는 날짜 아래).
-- iCloud 저장 공간이 가득 차면 기기 안에는 저장되지만 다른 기기로 가지 않습니다. 이때 헤더에 회색 iCloud 아이콘이 나타나 이유를 알려 줍니다(로그아웃, 네트워크 끊김 등 다른 동기화 문제도 같습니다). 공간을 확보한 뒤에는 앱을 종료했다가 다시 열어야 동기화가 이어집니다. Mac 에서는 `brctl quota` 로 남은 공간을 볼 수 있습니다.
-- macOS 에서 예전 `~/Library/Application Support/dgtodo/todos.json` 이 있으면 첫 실행 때 한 번 옮깁니다. 원본 파일은 고치거나 지우지 않습니다.
+- Mac 과 iPhone 이 **같은 Apple 계정**으로 iCloud 에 로그인되어 있습니다.
+- 두 기기에서 **iCloud Drive** 가 켜져 있습니다.
+- **iCloud 저장 공간**에 여유가 있습니다.
 
-### 다른 팀으로 빌드할 때
+> [!NOTE]
+> 동기화는 실시간이 아닙니다. 다른 기기에서 바꾼 내용이 도착하는 시점은 iCloud 가 정하며, 보통 몇 초에서 길게는 몇 분이 걸립니다.
 
-container 이름은 한번 만들면 지울 수 없고 다른 팀과 겹칠 수 없습니다. 다음을 함께 바꿉니다.
+### 화면에 아이콘이 보일 때
 
-1. `project.yml` 의 `DEVELOPMENT_TEAM` 과 `PRODUCT_BUNDLE_IDENTIFIER`
-2. `macOS/dgtodo.entitlements` 와 `iOS/dgtodo.entitlements` 의 container
-3. `Shared/TodoStorage.swift` 의 `cloudKitContainerID`
+| 아이콘 | 뜻 | 할 일 |
+| --- | --- | --- |
+| 회색 iCloud 아이콘 | 동기화가 멈춰 있습니다. 할 일은 이 기기 안에 저장됩니다. | Mac 은 아이콘에 마우스를 올리고, iPhone 은 아이콘을 누르면 이유가 보입니다. |
+| 주황색 경고 아이콘 | 할 일을 저장하지 못하고 있습니다. | 변경 내용이 사라질 수 있습니다. 앱을 종료했다가 다시 열어 보세요. |
 
-`-allowProvisioningUpdates` 로 빌드하거나 Xcode 에서 열면 App ID 와 container 가 그 팀에 등록됩니다. 만든 직후에는 서버가 container 를 찾지 못해 `Bad Container` 오류가 잠시 날 수 있습니다.
+## 💬 자주 묻는 질문
 
-### Development 와 Production
+<details>
+<summary><b>Mac 에 적었는데 iPhone 에 안 보입니다.</b></summary>
 
-CloudKit 데이터베이스는 두 환경으로 나뉘고 서로 데이터가 보이지 않습니다.
+<br>
 
-- **Development**: Debug 구성이 씁니다. 스키마는 처음 저장할 때 자동으로 생깁니다.
-- **Production**: Release 구성이 씁니다. 개발용으로 서명한 `build-app.sh` 와 `install-ios.sh`, Developer ID 로 배포한 앱이 모두 같습니다. 배포 전에 [스키마를 Production 으로 배포](INSTALL.md#관리자-cloudkit-스키마를-production-에-배포)해야 합니다. 배포한 뒤에는 `TodoRecord` 의 속성 이름을 바꾸거나 지울 수 없습니다.
+1. 두 기기에서 앱을 켜 두고 몇 분 기다립니다.
+2. 두 기기가 같은 Apple 계정으로 iCloud 에 로그인되어 있는지 확인합니다.
+3. 앱 위쪽에 회색 iCloud 아이콘이 있는지 봅니다. 있으면 그 이유를 확인합니다.
+4. iCloud 저장 공간이 가득 찼다면 공간을 비운 뒤 **앱을 완전히 종료했다가 다시 엽니다.**
 
-환경은 `project.yml` 의 `DGTODO_ICLOUD_ENVIRONMENT` 가 정하고 두 entitlements 파일에 들어갑니다. push 권한(`aps-environment`)은 개발용 서명에서 `development` 만 쓸 수 있어 구성별로 나누지 않습니다. Developer ID 로 내보낼 때 Xcode 가 `production` 으로 바꿉니다.
+더 자세한 내용은 [문제 해결](INSTALL.md#문제-해결)에 있습니다.
 
-## 테스트
+</details>
 
-```sh
-xcodegen generate
-xcodebuild -project dgtodo.xcodeproj -scheme dgtodo -destination 'platform=macOS' test
-```
+<details>
+<summary><b>내 할 일은 어디에 저장됩니까? 다른 사람이 볼 수 있습니까?</b></summary>
 
-## 폴더
+<br>
 
-- `Shared/`: 두 앱이 함께 쓰는 코드. `TodoItem` 은 화면이 쓰는 값, `TodoRecord` 는 저장하는 모델, `TodoStorage` 는 저장 위치, `TodoStore` 는 목록입니다. AppKit·UIKit 을 import 하지 않습니다.
-- `macOS/`: macOS 앱
-- `iOS/`: iPhone 앱
-- `Tests/`: `Shared/` 단위 테스트
+할 일은 내 기기와 **내 Apple 계정의 iCloud(개인 데이터베이스)** 에만 저장됩니다. 개발자나 다른 사용자는 볼 수 없습니다. 별도의 서버나 계정을 쓰지 않습니다.
 
-## 아이콘 다시 만들기
+</details>
 
-```sh
-Packaging/AppIcon/make-icon.sh
-```
+<details>
+<summary><b>iCloud 를 쓰지 않아도 됩니까?</b></summary>
 
-아이콘 소스는 `Packaging/AppIcon/AppIcon.icon`(Icon Composer 형식)입니다. `make-icon.swift` 가 CoreGraphics 로 체크 레이어를 그리고, 배경 그라데이션은 `icon.json` 이 정합니다. macOS 앱과 iOS 앱이 같은 소스를 쓰고, Xcode 가 빌드할 때 컴파일합니다.
+<br>
+
+됩니다. iCloud 에 로그인하지 않아도 기기 안에서는 그대로 쓸 수 있습니다. 나중에 로그인하면 그때부터 동기화합니다.
+
+</details>
+
+<details>
+<summary><b>새 버전으로 바꾸면 할 일이 사라집니까?</b></summary>
+
+<br>
+
+사라지지 않습니다. 할 일은 앱 밖에 저장됩니다. 앱을 끄고 새 버전을 같은 자리에 덮어쓰면 됩니다.
+
+</details>
+
+<details>
+<summary><b>앱을 지우고 싶습니다.</b></summary>
+
+<br>
+
+Mac 에서는 `dgtodo.app` 을 휴지통에 버립니다. 할 일 데이터까지 지우는 방법은 [삭제 안내](INSTALL.md#삭제)에 있습니다. 데이터 삭제는 되돌릴 수 없습니다.
+
+</details>
+
+## 📚 더 읽을거리
+
+| 문서 | 내용 |
+| --- | --- |
+| [INSTALL.md](INSTALL.md) | 설치, iPhone 설치, 동기화 조건, 문제 해결, 삭제 |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | 개발자용. 빌드, 배포, 테스트, 저장 구조, 폴더 구성 |
+| [Releases](https://github.com/donggyushin/dgtodo/releases) | 버전별 내려받기와 바뀐 내용 |
+
+문제가 있거나 제안이 있으면 [Issues](https://github.com/donggyushin/dgtodo/issues) 에 남겨 주세요.
