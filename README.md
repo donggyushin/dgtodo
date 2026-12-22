@@ -25,6 +25,8 @@
 
 <p align="center">
   <img src="docs/images/mac.png" alt="Mac 에서 실행한 dgtodo. 할 일 여섯 개 중 두 개를 끝낸 모습" width="366">
+  &nbsp;&nbsp;
+  <img src="docs/images/iphone.png" alt="iPhone 에서 실행한 dgtodo. 같은 목록이 보이는 모습" width="233">
 </p>
 
 ## ✨ 이런 앱입니다
