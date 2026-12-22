@@ -69,6 +69,22 @@ Xcode 에서 설치할 때:
 
 자기 container 를 쓰면 [스키마 배포](#관리자-cloudkit-스키마를-production-에-배포)도 직접 해야 합니다. Release 에서 받은 Mac 앱과는 container 가 달라 동기화되지 않으므로 Mac 앱도 직접 빌드합니다.
 
+## iPhone: Firebase App Distribution 으로 배포
+
+케이블 없이 설치하거나 다른 사람의 iPhone 에 보낼 때 씁니다. 관리자가 Mac 에서 올리고, 받는 사람은 초대 메일로 설치합니다.
+
+```sh
+npx firebase-tools@latest login                        # 처음 한 번
+scripts/distribute-ios.sh --testers someone@example.com --notes "바뀐 것"
+scripts/distribute-ios.sh --build-only                 # 올리지 않고 dist/dgtodo-<버전>-ios.ipa 만 만든다
+```
+
+- Ad Hoc 서명이라 **Apple Developer 계정에 등록된 iPhone 에만** 설치됩니다. 새 iPhone 은 계정의 Devices 에 UDID 를 등록한 뒤 스크립트를 다시 실행해야 합니다. 받는 사람이 초대 메일의 안내대로 Firebase 프로필을 설치하면 UDID 가 Firebase 콘솔에 나타납니다.
+- 받는 사람은 iPhone 에서 초대 메일을 열어 수락하고 설치합니다. 앱이 열리지 않으면 설정 > 개인정보 보호 및 보안 > 개발자 모드를 켭니다.
+- Release 구성(iCloud Production 환경)으로 만듭니다. 할 일은 받는 사람 자신의 iCloud 에 저장됩니다.
+- 다른 Firebase 프로젝트로 보내려면 그 프로젝트에 bundle ID 가 같은 iOS 앱을 등록하고, 앱 ID 를 환경 변수 `DGTODO_FIREBASE_APP` 로 줍니다.
+- 같은 버전을 다시 올릴 때는 `project.yml` 의 `CURRENT_PROJECT_VERSION` 을 올려야 받는 쪽에서 새 빌드로 구분됩니다.
+
 ## iCloud 동기화 조건
 
 - Mac 과 iPhone 이 **같은 Apple 계정**으로 iCloud 에 로그인되어 있습니다.

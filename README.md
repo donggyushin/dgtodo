@@ -28,6 +28,7 @@ scripts/build-app.sh
 scripts/release.sh             # 서명·공증한 dist/dgtodo-<버전>-macos.zip 을 만든다
 scripts/release.sh --install   # 방금 만든 앱을 /Applications 에 설치한다
 scripts/install-ios.sh         # 연결된 iPhone 에 Release 로 설치한다
+scripts/distribute-ios.sh --testers <이메일>   # iPhone 앱을 Firebase App Distribution 으로 배포한다
 ```
 
 버전은 `project.yml` 의 `MARKETING_VERSION` 과 `CURRENT_PROJECT_VERSION` 에서 올립니다. `release.sh` 는 Developer ID Application 인증서와 Xcode 에 로그인한 팀 계정이 필요합니다. 공증을 위해 앱을 Apple 에 올립니다.
