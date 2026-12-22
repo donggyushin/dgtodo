@@ -88,7 +88,8 @@ struct ContentView: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.tertiary)
                 .frame(width: 18)
-            TextField("할 일 추가", text: $draft)
+            // 새 디자인에서는 안내 글이 본문처럼 밝게 나온다. .secondary 같은 반투명 색은 무시되므로 .gray 를 준다.
+            TextField("할 일 추가", text: $draft, prompt: Text("할 일 추가").foregroundStyle(.gray))
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .focused($inputFocused)
